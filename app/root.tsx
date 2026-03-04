@@ -1,11 +1,13 @@
 import {
   isRouteErrorResponse,
+  Link,
   Links,
   Meta,
   Outlet,
   Scripts,
   ScrollRestoration,
 } from "react-router";
+import { authClient } from "~/lib/auth-client";
 
 import type { Route } from "./+types/root";
 import "./app.css";
@@ -23,6 +25,52 @@ export const links: Route.LinksFunction = () => [
   },
 ];
 
+function Nav() {
+  const { data: session, isPending } = authClient.useSession();
+
+  return (
+    <nav className="border-b">
+      <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-4">
+        <Link to="/" className="font-semibold">
+          CloudCodeRemote
+        </Link>
+        {!isPending && (
+          <div className="flex items-center gap-4">
+            {session ? (
+              <>
+                <span className="text-sm text-muted-foreground">
+                  {session.user.name}
+                </span>
+                <Link
+                  to="/dashboard"
+                  className="text-sm underline underline-offset-4"
+                >
+                  Dashboard
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="text-sm underline underline-offset-4"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  to="/register"
+                  className="text-sm underline underline-offset-4"
+                >
+                  Register
+                </Link>
+              </>
+            )}
+          </div>
+        )}
+      </div>
+    </nav>
+  );
+}
+
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
@@ -33,6 +81,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Links />
       </head>
       <body>
+        <Nav />
         {children}
         <ScrollRestoration />
         <Scripts />
